@@ -1,4 +1,3 @@
-import { Divide } from "lucide-react";
 import { useState } from "react";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
@@ -17,7 +16,9 @@ import { createClient } from "~/lib/supabase/client";
 export default function CreateBetPage() {
   const [betTitle, setBetTitle] = useState("Beers to be drank");
   const [betType, setBetType] = useState("yes_no"); // yes_no || over_under || custom
-  const [line, setLine] = useState(1);
+
+  // 🚀 FIX: Initialize the line state as a string to allow clean backspacing
+  const [line, setLine] = useState<string>("1");
   const [options, setOptions] = useState([
     { choice: "Yes", odds: "" },
     { choice: "No", odds: "" },
@@ -26,10 +27,8 @@ export default function CreateBetPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleTypeChange = (value: string) => {
-    // 1. Update the bet type state so the layout changes
     setBetType(value);
 
-    // 2. Clear out or prep the option slots based on the selection
     if (value === "yes_no") {
       setOptions([
         { choice: "Yes", odds: "" },
@@ -41,7 +40,6 @@ export default function CreateBetPage() {
         { choice: "Under", odds: "" },
       ]);
     } else if (value === "custom") {
-      // Starts with 2 blank rows so the user can type whatever they want
       setOptions([
         { choice: "", odds: "" },
         { choice: "", odds: "" },
@@ -54,16 +52,11 @@ export default function CreateBetPage() {
     field: "choice" | "odds",
     value: string,
   ) => {
-    // 1. Create the photocopy of the array
     const updatedOptions = [...options];
-
-    // 2. Target the specific index, copy what's already there, and overwrite just the changed field
     updatedOptions[index] = {
       ...updatedOptions[index],
-      [field]: value, // 💡 The brackets turn the variable string into the object key dynamically!
+      [field]: value,
     };
-
-    // 3. Replace the old state with our updated clone
     setOptions(updatedOptions);
   };
 
@@ -79,6 +72,7 @@ export default function CreateBetPage() {
     } = await supabase.auth.getUser();
     if (authError || !user) {
       console.error("User not found or unauthenticated:", authError);
+      setIsSubmitting(false);
       return;
     }
 
@@ -88,31 +82,31 @@ export default function CreateBetPage() {
         title: betTitle,
         type: betType,
         creator_id: user.id,
-        // Only include the line if it's an over/under bet, otherwise clear it to null
-        line: betType === "over_under" ? line : null,
+        // 🚀 FIX: Safely parse the line string into a valid float right before sending to Supabase
+        line: betType === "over_under" ? Number(line || 0) : null,
       })
       .select("id")
-      .single(); // Tells Supabase to return the single object containing the new UUID id
+      .single();
 
-    // Safety Gate: If parent insert fails, stop executing
     if (betError || !newBet) {
       console.error("Error creating parent bet:", betError);
+      setIsSubmitting(false);
       return;
     }
 
     const preparedOptions = options.map((option) => ({
-      bet_id: newBet.id, // Connects child selection directly to parent UUID
-      label: option.choice, // Maps your state 'choice' text to the table's 'label'
-      odds: Number(option.odds), // Casts your state string text into a valid database decimal
+      bet_id: newBet.id,
+      label: option.choice,
+      odds: Number(option.odds),
     }));
 
-    // 4. Bulk insert all selections into 'public.bet_options' at once
     const { error: optionsError } = await supabase
       .from("bet_options")
       .insert(preparedOptions);
 
     if (optionsError) {
       console.error("Error creating bet options:", optionsError);
+      setIsSubmitting(false);
       return;
     }
 
@@ -120,13 +114,10 @@ export default function CreateBetPage() {
   };
 
   return (
-
-
-    
     <form onSubmit={handleSubmit} className="grid gap-4 max-w-md pb-20">
-      <Label>Bet Title</Label>
+      <Label htmlFor="bet_title">Bet Title</Label>
       <Input
-        className="w-full "
+        className="w-full"
         id="bet_title"
         name="bet_title"
         type="text"
@@ -138,7 +129,7 @@ export default function CreateBetPage() {
 
       <Label>Bet Type</Label>
       <Select value={betType} onValueChange={handleTypeChange}>
-        <SelectTrigger className="w-full ">
+        <SelectTrigger className="w-full">
           <SelectValue placeholder="Select a type" />
         </SelectTrigger>
         <SelectContent>
@@ -151,12 +142,13 @@ export default function CreateBetPage() {
         </SelectContent>
       </Select>
 
-      {betType == "yes_no" && (
+      {betType === "yes_no" && (
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label className="pb-2 text-center w-full block"> Yes Odds</Label>
+            <Label className="pb-2 text-center w-full block" htmlFor="yes_odds">
+              Yes Odds
+            </Label>
             <Input
-              className=""
               id="yes_odds"
               name="yes_odds"
               type="number"
@@ -170,9 +162,10 @@ export default function CreateBetPage() {
           </div>
 
           <div>
-            <Label className="pb-2 text-center block"> No Odds</Label>
+            <Label className="pb-2 text-center block" htmlFor="no_odds">
+              No Odds
+            </Label>
             <Input
-              className=""
               id="no_odds"
               name="no_odds"
               type="number"
@@ -187,29 +180,34 @@ export default function CreateBetPage() {
         </div>
       )}
 
-      {betType == "over_under" && (
+      {betType === "over_under" && (
         <div className="flex flex-col gap-4">
-          <Label className="pb-2 w-full">Betting Line</Label>
+          <Label className="pb-2 w-full" htmlFor="bet_line">
+            Betting Line
+          </Label>
           <Input
-            className="w-full "
+            className="w-full"
             id="bet_line"
             name="bet_line"
             type="number"
             step="any"
-            min="1"
+            // Remove explicit min to let lines shift anywhere dynamically
+            placeholder="1.5"
             value={line}
-            onChange={(e) => setLine(Number(e.target.value))}
+            // 🚀 FIX: Capture raw string changes natively to support total text erasure
+            onChange={(e) => setLine(e.target.value)}
             required
           />
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label className="pb-2 text-center w-full block">
-                {" "}
+              <Label
+                className="pb-2 text-center w-full block"
+                htmlFor="over_odds"
+              >
                 Over Odds
               </Label>
               <Input
-                className=""
                 id="over_odds"
                 name="over_odds"
                 type="number"
@@ -223,13 +221,15 @@ export default function CreateBetPage() {
             </div>
 
             <div>
-              <Label className="pb-2 text-center block"> Under Odds</Label>
+              <Label className="pb-2 text-center block" htmlFor="under_odds">
+                Under Odds
+              </Label>
               <Input
-                className=""
                 id="under_odds"
                 name="under_odds"
                 type="number"
                 min="1.1"
+                step="any"
                 placeholder="2.55"
                 value={options[1].odds}
                 onChange={(e) => updateOption(1, "odds", e.target.value)}
@@ -240,17 +240,18 @@ export default function CreateBetPage() {
         </div>
       )}
 
-      {betType == "custom" && (
+      {betType === "custom" && (
         <div className="flex flex-col gap-4">
           {options.map((option, index) => (
             <div className="grid grid-cols-2 gap-4" key={index}>
               <div>
-                <Label className="pb-2 text-center w-full block">
-                  {" "}
+                <Label
+                  className="pb-2 text-center w-full block"
+                  htmlFor={"choice_" + index}
+                >
                   Selection Name
                 </Label>
                 <Input
-                  className=""
                   id={"choice_" + index}
                   name={"choice_" + index}
                   type="text"
@@ -264,9 +265,13 @@ export default function CreateBetPage() {
               </div>
 
               <div>
-                <Label className="pb-2 text-center block"> Odds</Label>
+                <Label
+                  className="pb-2 text-center block"
+                  htmlFor={"odds_" + index}
+                >
+                  Odds
+                </Label>
                 <Input
-                  className=""
                   id={"odds_" + index}
                   name={"odds_" + index}
                   type="number"
@@ -290,7 +295,11 @@ export default function CreateBetPage() {
         </div>
       )}
 
-      <Button type="submit" disabled={isSubmitting} className="text-2xl">
+      <Button
+        type="submit"
+        disabled={isSubmitting}
+        className="text-2xl h-14 font-black tracking-tight"
+      >
         {isSubmitting ? "Creating Bet..." : "Create Bet"}
       </Button>
     </form>
