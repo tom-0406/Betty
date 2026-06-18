@@ -80,6 +80,7 @@ export default function AppLayout() {
                     key={link.to}
                     to={link.to}
                     end={link.end}
+                    prefetch="intent"
                     onClick={() => setIsOpen(false)} // Closes the drawer immediately upon layout transition
                     className={({ isActive }) =>
                       `flex items-center gap-4 px-4 py-3.5 rounded-xl text-base font-semibold transition-colors ${
