@@ -72,18 +72,26 @@ export default function SignUp() {
       <div className="w-full max-w-sm">
         <div className="flex flex-col gap-6">
           {success ? (
-            <Card>
+            <Card className="border border-border bg-card shadow-md">
               <CardHeader>
-                <CardTitle className="text-2xl">
+                <CardTitle className="text-2xl font-bold tracking-tight">
                   Thank you for signing up!
                 </CardTitle>
                 <CardDescription>Check your email to confirm</CardDescription>
               </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
+              <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   You&apos;ve successfully signed up. Please check your email to
                   confirm your account before signing in.
                 </p>
+
+                {/* 🚀 POLISH: High-visibility landing link maps straight back to login anchor */}
+                <Button
+                  asChild
+                  className="w-full font-bold h-10 text-xs shadow-sm"
+                >
+                  <Link to="/login">Go to Login Page</Link>
+                </Button>
               </CardContent>
             </Card>
           ) : (

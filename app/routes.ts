@@ -8,6 +8,7 @@ export default [
     route("my-bets", "routes/my-bets.tsx"),
     route("my-wagers", "routes/my-wagers.tsx"),
     route("create-bet", "routes/create-bet.tsx"),
+    route("leaderboard", "routes/leaderboard.tsx"),
   ]),
 
   // 2. Auth routes sit independently without the navigation button

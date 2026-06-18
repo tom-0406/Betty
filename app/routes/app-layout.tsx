@@ -1,4 +1,3 @@
-// app/routes/app-layout.tsx
 import { useState } from "react";
 import {
   redirect,
@@ -7,7 +6,8 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 import { createClient } from "~/lib/supabase/server";
-import { Menu, Home, Ticket, Landmark, PlusCircle, LogOut } from "lucide-react";
+// 🚀 Added Trophy to the Lucide icon imports
+import { Menu, Home, Ticket, Landmark, PlusCircle, LogOut, Trophy } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import {
   Drawer,
@@ -15,7 +15,6 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-  DrawerDescription,
 } from "~/components/ui/drawer";
 
 // Global Auth Check for all inner views
@@ -39,6 +38,7 @@ export default function AppLayout() {
     { to: "/", label: "Dashboard", icon: Home, end: true },
     { to: "/my-bets", label: "My Bets", icon: Ticket },
     { to: "/my-wagers", label: "My Wagers", icon: Landmark },
+    { to: "/leaderboard", label: "Leaderboard", icon: Trophy }, // 🚀 Injected Leaderboard tab right here
     { to: "/create-bet", label: "Create Bet", icon: PlusCircle },
   ];
 

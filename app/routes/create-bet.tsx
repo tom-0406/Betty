@@ -17,7 +17,7 @@ import { createClient } from "~/lib/supabase/client";
 export default function CreateBetPage() {
   const [betTitle, setBetTitle] = useState("Beers to be drank");
   const [betType, setBetType] = useState("yes_no"); // yes_no || over_under || custom
-  const [line, setLine] = useState(0);
+  const [line, setLine] = useState(1);
   const [options, setOptions] = useState([
     { choice: "Yes", odds: "" },
     { choice: "No", odds: "" },
@@ -120,6 +120,9 @@ export default function CreateBetPage() {
   };
 
   return (
+
+
+    
     <form onSubmit={handleSubmit} className="grid gap-4 max-w-md pb-20">
       <Label>Bet Title</Label>
       <Input
@@ -194,7 +197,6 @@ export default function CreateBetPage() {
             type="number"
             step="any"
             min="1"
-            placeholder="5"
             value={line}
             onChange={(e) => setLine(Number(e.target.value))}
             required
@@ -288,7 +290,7 @@ export default function CreateBetPage() {
         </div>
       )}
 
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" disabled={isSubmitting} className="text-2xl">
         {isSubmitting ? "Creating Bet..." : "Create Bet"}
       </Button>
     </form>
