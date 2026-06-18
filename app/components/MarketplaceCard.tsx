@@ -23,7 +23,7 @@ export default function MarketplaceCard({
       {/* Card Header: Titles stacked on left, Live badge and Eye indicator on right */}
       <CardHeader className="flex flex-row items-start justify-between p-4 pb-2 gap-3 space-y-0">
         <div className="space-y-1 min-w-0 flex-1">
-          <CardTitle className="text-base font-bold tracking-tight truncate">
+          <CardTitle className="text-base font-bold tracking-tight whitespace-normal break-words">
             {bet.title}
           </CardTitle>
           

@@ -18,7 +18,7 @@ export default function BetCard({ bet, onSettle, onViewInsights }: BetCardProps)
       {/* Card Header: Title on left, actions and status pill on right */}
       <CardHeader className="flex flex-row items-start justify-between p-4 pb-2 gap-3 space-y-0">
         <div className="space-y-1 min-w-0 flex-1">
-          <CardTitle className="text-base font-bold tracking-tight truncate">
+          <CardTitle className="text-base font-bold tracking-tight whitespace-normal break-words">
             {bet.title}
           </CardTitle>
           
